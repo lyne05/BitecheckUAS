@@ -1,0 +1,60 @@
+package com.example.bitechecktest.worker
+
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.work.CoroutineWorker
+import androidx.work.WorkerParameters
+import com.example.bitechecktest.R
+import com.example.bitechecktest.data.BiteCheckDatabase
+import com.example.bitechecktest.util.DateUtils
+
+class DailyCalorieWorker(
+    context: Context,
+    workerParams: WorkerParameters
+) : CoroutineWorker(context, workerParams) {
+
+    private val dao = BiteCheckDatabase.getDatabase(context).foodLogDao()
+
+    override suspend fun doWork(): Result {
+        val today = DateUtils.today()
+        val totalCaloriesToday = dao.getTotalCaloriesForDateWorker(today) ?: 0
+        sendNotification("You consumed $totalCaloriesToday calories today.")
+        return Result.success()
+    }
+
+    private fun sendNotification(message: String) {
+        val channelId = "bitecheck_channel"
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                channelId,
+                "BiteCheck Notifications",
+                NotificationManager.IMPORTANCE_DEFAULT
+            )
+            val systemManager =
+                applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            systemManager.createNotificationChannel(channel)
+        }
+
+        val notification = NotificationCompat.Builder(applicationContext, channelId)
+            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setContentTitle("BiteCheck")
+            .setContentText(message)
+            .setAutoCancel(true)
+            .build()
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            applicationContext.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+
+        NotificationManagerCompat.from(applicationContext).notify(456, notification)
+    }
+}
