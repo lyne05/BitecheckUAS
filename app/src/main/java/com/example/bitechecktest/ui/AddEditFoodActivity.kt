@@ -59,6 +59,8 @@ class AddEditFoodActivity : AppCompatActivity() {
             return
         }
 
+        Toast.makeText(this, "Data saved successfully", Toast.LENGTH_SHORT).show()
+
         val resultIntent = Intent().apply {
             putExtra(EXTRA_FOOD_NAME, foodName)
             putExtra(EXTRA_CALORIES, calories)

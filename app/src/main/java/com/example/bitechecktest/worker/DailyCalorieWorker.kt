@@ -11,7 +11,9 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.example.bitechecktest.R
 import com.example.bitechecktest.data.BiteCheckDatabase
-import com.example.bitechecktest.util.DateUtils
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class DailyCalorieWorker(
     context: Context,
@@ -21,10 +23,20 @@ class DailyCalorieWorker(
     private val dao = BiteCheckDatabase.getDatabase(context).foodLogDao()
 
     override suspend fun doWork(): Result {
-        val today = DateUtils.today()
-        val totalCaloriesToday = dao.getTotalCaloriesForDateWorker(today) ?: 0
-        sendNotification("You consumed $totalCaloriesToday calories today.")
+        val today = normalizeDate(System.currentTimeMillis())
+
+        val logsToday = dao.getLogsByDateLive(today).value ?: emptyList()
+        val finalLogsToday = dao.getFinalLogsByDateLive(today).value ?: emptyList()
+
+        val totalCalories = (logsToday + finalLogsToday).sumOf { it.calories }
+
+        sendNotification("You consumed $totalCalories calories today.")
         return Result.success()
+    }
+
+    private fun normalizeDate(time: Long): Long {
+        val sdf = SimpleDateFormat("yyyyMMdd", Locale.getDefault())
+        return sdf.format(Date(time)).toLong()
     }
 
     private fun sendNotification(message: String) {

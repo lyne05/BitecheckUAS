@@ -8,9 +8,9 @@ data class FoodLogEntity(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val name: String,
     val calories: Int,
-    val protein: Int,
-    val carbs: Int,
-    val fat: Int,
-    val date: Long
+    val protein: Double,
+    val carbs: Double,
+    val fat: Double,
+    val date: Long,
+    val isLogged: Boolean = false
 )
-

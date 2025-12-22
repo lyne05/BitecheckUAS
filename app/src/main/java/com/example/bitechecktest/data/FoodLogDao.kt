@@ -15,12 +15,18 @@ interface FoodLogDao {
     @Delete
     suspend fun delete(food: FoodLogEntity)
 
-    @Query("SELECT * FROM food_log WHERE date = :date ORDER BY id DESC")
+    @Query("SELECT * FROM food_log WHERE date = :date AND isLogged = 0 ORDER BY id DESC")
     fun getLogsByDateLive(date: Long): LiveData<List<FoodLogEntity>>
 
-    @Query("SELECT SUM(calories) FROM food_log WHERE date = :date")
-    fun getTotalCaloriesLive(date: Long): LiveData<Int?>
+    @Query("SELECT * FROM food_log WHERE date = :date AND isLogged = 1 ORDER BY id DESC")
+    fun getFinalLogsByDateLive(date: Long): LiveData<List<FoodLogEntity>>
 
-    @Query("SELECT SUM(calories) FROM food_log WHERE date = :date")
-    suspend fun getTotalCaloriesForDateWorker(date: Long): Int?
+    @Query("UPDATE food_log SET isLogged = 1 WHERE date = :date AND isLogged = 0")
+    suspend fun markAsLogged(date: Long)
+
+    @Query("UPDATE food_log SET isLogged = 0 WHERE date = :date AND isLogged = 1")
+    suspend fun undoMarkAsLogged(date: Long)
+
+    @Query("DELETE FROM food_log WHERE date = :date AND isLogged = 1")
+    suspend fun deleteFinalLogByDate(date: Long)
 }

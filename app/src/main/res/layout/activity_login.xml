@@ -102,26 +102,5 @@
             android:src="@drawable/ic_logo_google"
             android:contentDescription="Login with Google"/>
 
-        <ImageButton
-            android:id="@+id/btnFacebook"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:layout_marginHorizontal="24dp"
-            android:padding="12dp"
-            android:scaleType="fitCenter"
-            android:background="@drawable/bg_social_button"
-            android:src="@drawable/ic_logo_facebook"
-            android:contentDescription="Login with Facebook"/>
-
-        <ImageButton
-            android:id="@+id/btnx"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:padding="12dp"
-            android:scaleType="fitCenter"
-            android:background="@drawable/bg_social_button"
-            android:src="@drawable/ic_logo_x"
-            android:contentDescription="Login with X"/>
-
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

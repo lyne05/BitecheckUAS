@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 
 @Database(
     entities = [FoodLogEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class BiteCheckDatabase : RoomDatabase() {
@@ -27,7 +27,6 @@ abstract class BiteCheckDatabase : RoomDatabase() {
                 )
                     .fallbackToDestructiveMigration()
                     .build()
-
                 INSTANCE = instance
                 instance
             }

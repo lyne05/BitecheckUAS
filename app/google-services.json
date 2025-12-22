@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "955729668722",
+    "project_id": "bitecheck-cc4fe",
+    "storage_bucket": "bitecheck-cc4fe.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:955729668722:android:e7971e6ed250aa9395f0eb",
+        "android_client_info": {
+          "package_name": "com.example.bitechecktest"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "955729668722-p52712q83v7e9q8482lpn6rctiv0glks.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.bitechecktest",
+            "certificate_hash": "544e38818ae02f83a23dd7da81238a4b96e5d6ae"
+          }
+        },
+        {
+          "client_id": "955729668722-og24loiig7qlmktelgd0u7l432algu1o.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCqhiyBPGZyxe1iEehoU4ZKb6MJN3JOMds"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "955729668722-og24loiig7qlmktelgd0u7l432algu1o.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
