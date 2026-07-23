@@ -40,13 +40,14 @@ class FoodLogFragment : Fragment() {
         adapter = FoodAdapter(
             foodList = emptyList(),
             isRekapMode = true,
+            logDate = todayDate,
+            onViewAllClick = { (activity as? MainActivity)?.openAllLogs() },
             onUndoClick = { showUndoConfirmationDialog() },
             onDeleteClick = { showDeleteConfirmationDialog() }
         )
 
         binding.recyclerViewLogs.layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerViewLogs.adapter = adapter
-
         observeLogs()
     }
 
@@ -60,6 +61,10 @@ class FoodLogFragment : Fragment() {
     }
 
     private fun showUndoConfirmationDialog() {
+        if (todayDate != normalizeDate(System.currentTimeMillis())) {
+            android.widget.Toast.makeText(requireContext(), "Only today's log can be undone.", android.widget.Toast.LENGTH_SHORT).show()
+            return
+        }
         AlertDialog.Builder(requireContext())
             .setTitle("Undo Log")
             .setMessage("Are you sure you want to undo today's log?")

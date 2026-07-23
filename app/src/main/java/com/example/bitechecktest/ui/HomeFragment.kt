@@ -26,11 +26,20 @@ import java.util.Locale
 
 class HomeFragment : Fragment() {
 
+    companion object {
+        private const val ARG_SHOW_ALL_LOGS = "show_all_logs"
+
+        fun newInstance(showAllLogs: Boolean) = HomeFragment().apply {
+            arguments = Bundle().apply { putBoolean(ARG_SHOW_ALL_LOGS, showAllLogs) }
+        }
+    }
+
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
     private val viewModel: SharedViewModel by activityViewModels()
     private lateinit var adapter: FoodAdapter
     private var todayDate: Long = 0
+    private val showAllLogs get() = arguments?.getBoolean(ARG_SHOW_ALL_LOGS) == true
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
@@ -45,8 +54,14 @@ class HomeFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         setupRecyclerView()
+        if (showAllLogs) {
+            binding.summaryCard.visibility = View.GONE
+            binding.btnLogToday.visibility = View.GONE
+            binding.recyclerView.setPadding(8, 16, 8, 16)
+            binding.tvEmptyState.text = "No food logs found."
+        }
         observeData()
-        setupButton()
+        if (!showAllLogs) setupButton()
     }
 
     private fun setupRecyclerView() {
@@ -76,14 +91,17 @@ class HomeFragment : Fragment() {
     }
 
     private fun observeData() {
-        viewModel.getLogs(todayDate).observe(viewLifecycleOwner) { list ->
+        val logs = if (showAllLogs) viewModel.getAllLogs() else viewModel.getLogs(todayDate)
+        logs.observe(viewLifecycleOwner) { list ->
             adapter.updateList(list)
-            updatePieChart(list)
+            if (!showAllLogs) updatePieChart(list)
             binding.tvEmptyState.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
-            binding.btnLogToday.visibility = if (list.isNotEmpty()) View.VISIBLE else View.GONE
+            if (!showAllLogs) binding.btnLogToday.visibility = if (list.isNotEmpty()) View.VISIBLE else View.GONE
 
-            val totalCalories = list.sumOf { it.calories }
-            binding.tvTotalCalories.text = "$totalCalories kcal"
+            if (!showAllLogs) {
+                val totalCalories = list.sumOf { it.calories }
+                binding.tvTotalCalories.text = "$totalCalories kcal"
+            }
         }
     }
 

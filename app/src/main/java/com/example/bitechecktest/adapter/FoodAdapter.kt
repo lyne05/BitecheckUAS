@@ -1,5 +1,4 @@
 package com.example.bitechecktest.adapter
-
 import android.graphics.Typeface
 import android.view.LayoutInflater
 import android.view.View
@@ -15,6 +14,8 @@ import java.util.Locale
 class FoodAdapter(
     var foodList: List<FoodLogEntity>,
     private val isRekapMode: Boolean = false,
+    private val logDate: Long? = null,
+    private val onViewAllClick: (() -> Unit)? = null,
     private val onUndoClick: (() -> Unit)? = null,
     private val onDeleteClick: (() -> Unit)? = null
 ) : RecyclerView.Adapter<FoodAdapter.FoodViewHolder>() {
@@ -29,7 +30,6 @@ class FoodAdapter(
     override fun onBindViewHolder(holder: FoodViewHolder, position: Int) {
         if (isRekapMode) {
             val sdf = SimpleDateFormat("EEEE, dd MMM yyyy", Locale.getDefault())
-            val todayDateStr = SimpleDateFormat("yyyyMMdd", Locale.getDefault()).format(Date())
             val totalCalories = foodList.sumOf { it.calories }
 
             holder.binding.tvTitle.text = sdf.format(Date())
@@ -44,9 +44,10 @@ class FoodAdapter(
             holder.binding.btnMenuMore.setOnClickListener { view ->
                 val popup = PopupMenu(view.context, view)
 
-                val logDate = todayDateStr.toLong()
-                val isToday = true
+                val today = SimpleDateFormat("yyyyMMdd", Locale.getDefault()).format(Date()).toLong()
+                val isToday = logDate == today
 
+                popup.menu.add("View All")
                 if (isToday) {
                     popup.menu.add("Undo")
                 }
@@ -54,6 +55,10 @@ class FoodAdapter(
 
                 popup.setOnMenuItemClickListener { menuItem ->
                     when (menuItem.title) {
+                        "View All" -> {
+                            onViewAllClick?.invoke()
+                            true
+                        }
                         "Undo" -> {
                             onUndoClick?.invoke()
                             true

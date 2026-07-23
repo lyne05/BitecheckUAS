@@ -8,10 +8,15 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.MenuItem
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.commit
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.appcompat.app.AlertDialog
 import com.example.bitechecktest.data.FoodLogEntity
 import com.example.bitechecktest.data.SessionManager
@@ -24,11 +29,11 @@ import com.example.bitechecktest.ui.HomeFragment
 import com.example.bitechecktest.ui.ScanFragment
 import com.example.bitechecktest.ui.LoginActivity
 import com.example.bitechecktest.viewmodel.SharedViewModel
+import com.example.bitechecktest.viewmodel.ChatViewModel
 import com.google.android.material.snackbar.Snackbar
 import com.google.firebase.auth.FirebaseAuth
 import java.text.SimpleDateFormat
 import java.util.Locale
-import com.example.bitechecktest.R
 
 class MainActivity : AppCompatActivity() {
 
@@ -36,8 +41,14 @@ class MainActivity : AppCompatActivity() {
     private lateinit var logoutBinding: ActionLogoutLayoutBinding
     private val requestCodeNotification = 1001
     private val sharedViewModel by lazy { SharedViewModel(application) }
+    private val chatViewModel: ChatViewModel by viewModels()
     private var lastDeletedFood: FoodLogEntity? = null
     private var lastDeletedLogGroup: List<FoodLogEntity>? = null
+    private val appLifecycleObserver = object : DefaultLifecycleObserver {
+        override fun onStop(owner: LifecycleOwner) {
+            chatViewModel.archiveCurrentChat()
+        }
+    }
 
     private val addFoodLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -68,6 +79,8 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         setupToolbar()
+        setupBackNavigation()
+        ProcessLifecycleOwner.get().lifecycle.addObserver(appLifecycleObserver)
         setupBottomNavigation()
         checkNotificationPermission()
         handleNavigationIntent(intent)
@@ -113,6 +126,7 @@ class MainActivity : AppCompatActivity() {
                 .setTitle("Logout")
                 .setMessage("Are you sure you want to logout?")
                 .setPositiveButton("Yes") { _, _ ->
+                    sharedViewModel.clearLocalCache()
                     FirebaseAuth.getInstance().signOut()
                     SessionManager(this).logout()
                     val intent = Intent(this, LoginActivity::class.java)
@@ -166,6 +180,20 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onDestroy() {
+        ProcessLifecycleOwner.get().lifecycle.removeObserver(appLifecycleObserver)
+        super.onDestroy()
+    }
+
+    fun openAllLogs() {
+        binding.toolbar.title = "All Food Logs"
+        supportFragmentManager.commit {
+            setReorderingAllowed(true)
+            replace(R.id.fragment_container, HomeFragment.newInstance(showAllLogs = true))
+            addToBackStack("food_log")
+        }
+    }
+
     private fun openScanFragment() {
         binding.toolbar.title = "Scan Food"
         supportFragmentManager.commit {
@@ -196,6 +224,20 @@ class MainActivity : AppCompatActivity() {
                 )
             }
         }
+    }
+
+    private fun setupBackNavigation() {
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (supportFragmentManager.backStackEntryCount > 0) {
+                    supportFragmentManager.popBackStack()
+                    binding.toolbar.title = "Food Log"
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        })
     }
 
     fun deleteFoodWithUndo(food: FoodLogEntity) {

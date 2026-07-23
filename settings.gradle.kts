@@ -20,6 +20,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Bitecheck (test)"
+rootProject.name = "Bitecheck"
 include(":app")
  

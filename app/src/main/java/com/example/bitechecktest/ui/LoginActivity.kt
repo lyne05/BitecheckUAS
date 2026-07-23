@@ -3,6 +3,7 @@ package com.example.bitechecktest.ui
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
+import android.util.Patterns
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.example.bitechecktest.MainActivity
@@ -14,6 +15,8 @@ import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
 
 class LoginActivity : AppCompatActivity() {
 
@@ -72,13 +75,15 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun login() {
-        val email = binding.etEmail.text.toString()
+        val email = binding.etEmail.text.toString().trim()
         val password = binding.etPassword.text.toString()
 
-        if (email.isBlank() || password.isBlank()) {
-            Toast.makeText(this, "Email and password cannot be empty", Toast.LENGTH_SHORT).show()
-            return
-        }
+        binding.tilEmail.error = null
+        binding.tilPassword.error = null
+        if (email.isBlank()) binding.tilEmail.error = "Email is required"
+        else if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) binding.tilEmail.error = "Invalid format"
+        if (password.isBlank()) binding.tilPassword.error = "Password is required"
+        if (binding.tilEmail.error != null || binding.tilPassword.error != null) return
 
         auth.signInWithEmailAndPassword(email, password)
             .addOnSuccessListener {
@@ -92,14 +97,25 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun loginGoogle() {
-        val intent = googleSignInClient.signInIntent
-        googleLauncher.launch(intent)
+        googleSignInClient.signOut().addOnCompleteListener {
+            googleLauncher.launch(googleSignInClient.signInIntent)
+        }
     }
 
     private fun firebaseAuthWithGoogle(idToken: String) {
         val credential = GoogleAuthProvider.getCredential(idToken, null)
         auth.signInWithCredential(credential)
             .addOnSuccessListener {
+                val user = auth.currentUser ?: return@addOnSuccessListener
+                FirebaseFirestore.getInstance().collection("users").document(user.uid)
+                    .set(
+                        mapOf(
+                            "name" to (user.displayName ?: ""),
+                            "email" to (user.email ?: ""),
+                            "updatedAt" to System.currentTimeMillis()
+                        ),
+                        SetOptions.merge()
+                    )
                 session.setLogin(true)
                 startActivity(Intent(this, MainActivity::class.java))
                 finish()

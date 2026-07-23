@@ -29,4 +29,7 @@ interface FoodLogDao {
 
     @Query("DELETE FROM food_log WHERE date = :date AND isLogged = 1")
     suspend fun deleteFinalLogByDate(date: Long)
+
+    @Query("DELETE FROM food_log")
+    suspend fun clearAll()
 }
